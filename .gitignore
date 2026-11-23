@@ -1,5 +1,6 @@
 .kotlin
 /target/
+/jsonpe.local.properties
 
 ### IntelliJ IDEA ###
 .idea/modules.xml

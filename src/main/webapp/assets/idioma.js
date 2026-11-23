@@ -1,14 +1,18 @@
 (() => {
     const selector = document.getElementById('idioma');
     const aviso = document.getElementById('errorIdioma');
+    if (!selector || !aviso) return;
+    selector.value = document.documentElement.lang;
     const catalogos = new Map();
     let mensajes;
 
     async function cargar(idioma) {
         if (!catalogos.has(idioma)) {
-            const url = new URL(selector.dataset.url, location.origin);
-            url.searchParams.set('idioma', idioma);
-            const respuesta = await fetch(url);
+            const url = new URL(selector.dataset.url + '/' + encodeURIComponent(idioma), location.origin);
+            const respuesta = await fetch(url, {
+                cache: 'no-cache',
+                signal: AbortSignal.timeout?.(5000)
+            });
             if (!respuesta.ok) throw new Error(String(respuesta.status));
             const xml = new DOMParser().parseFromString(await respuesta.text(), 'application/xml');
             const entradas = Array.from(xml.querySelectorAll('properties > entry'),
@@ -19,19 +23,25 @@
         return catalogos.get(idioma);
     }
 
+    window.inkfinityMensaje = async clave => {
+        const textos = await cargar(document.documentElement.lang).catch(() => mensajes);
+        return textos?.get(clave) || document.body.dataset.errorRuta;
+    };
+
     // Solo los elementos marcados por la vista contienen traducciones.
     function traducir(textos) {
         for (const nodo of document.querySelectorAll('[data-i18n]')) {
             const plantilla = textos.get(nodo.dataset.i18n);
             if (plantilla !== undefined) {
                 nodo.textContent = plantilla.replace(/\{(\d+)\}/g,
-                    (_, indice) => nodo.getAttribute('data-arg-' + indice));
+                    (original, indice) => nodo.getAttribute('data-arg-' + indice) ?? original);
             }
         }
         for (const atributo of ['placeholder', 'alt', 'content', 'aria-label', 'data-label']) {
             const marca = 'data-i18n-' + atributo;
             for (const nodo of document.querySelectorAll('[' + marca + ']')) {
-                nodo.setAttribute(atributo, textos.get(nodo.getAttribute(marca)));
+                const valor = textos.get(nodo.getAttribute(marca));
+                if (valor !== undefined) nodo.setAttribute(atributo, valor);
             }
         }
     }
@@ -45,8 +55,14 @@
             traducir(textos);
             mensajes = textos;
             document.documentElement.lang = idioma;
+            document.body.dataset.language = idioma;
+            document.body.dataset.errorRuta = textos.get('error.accionFallida') ?? document.body.dataset.errorRuta;
+            for (const campo of document.querySelectorAll('input, select, textarea')) {
+                if (campo.validity.customError) campo.setCustomValidity('');
+            }
             // Cookie de sesión independiente del inicio y cierre de sesión del cliente.
             document.cookie = 'inkfinityIdioma=' + idioma + '; Path=' + selector.dataset.ruta + '; SameSite=Lax';
+            document.dispatchEvent(new CustomEvent('inkfinity:languagechange', {detail: {language: idioma}}));
         } catch {
             selector.value = document.documentElement.lang;
             aviso.hidden = false;
@@ -82,7 +98,8 @@
         } else if (!estado.valid) {
             clave = 'formato';
         }
-        if (clave) campo.setCustomValidity(mensajes.get('validacion.' + clave).replace('{0}', argumento));
+        const texto = mensajes.get('validacion.' + clave);
+        if (texto) campo.setCustomValidity(texto.replace('{0}', argumento));
     }, true);
 
     // Un cambio de radio valida todo su grupo. Elimina los errores personalizados anteriores.

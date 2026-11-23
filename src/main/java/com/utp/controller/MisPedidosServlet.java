@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebServlet(name = "misPedidosServlet", urlPatterns = {"/mis-pedidos"})
+@WebServlet(name = "misPedidosServlet", urlPatterns = {"/clientes/actual/pedidos"})
 public class MisPedidosServlet extends HttpServlet {
     private final PedidoFacade pedidoFacade = new PedidoFacade();
 
@@ -18,16 +18,16 @@ public class MisPedidosServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         Object actual = request.getSession(false) == null ? null : request.getSession(false).getAttribute("clienteSesion");
         if (!(actual instanceof ClienteSesionDTO cliente)) {
-            response.sendRedirect(request.getContextPath() + "/acceso");
+            response.sendRedirect(request.getContextPath() + "/sesiones");
             return;
         }
         try {
             request.setAttribute("pedidos", pedidoFacade.obtenerHistorial(cliente.getId()));
-            request.getRequestDispatcher("/mis-pedidos.jsp").forward(request, response);
+            request.getRequestDispatcher("/mis-pedidos.xhtml").forward(request, response);
         } catch (Exception ex) {
             getServletContext().log("No se pudo cargar el historial de pedidos", ex);
             request.setAttribute("error", "error.historial");
-            request.getRequestDispatcher("/mis-pedidos.jsp").forward(request, response);
+            request.getRequestDispatcher("/mis-pedidos.xhtml").forward(request, response);
         }
     }
 }

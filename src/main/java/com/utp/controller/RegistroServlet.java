@@ -11,13 +11,13 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebServlet(name = "registroServlet", urlPatterns = {"/registro"})
+@WebServlet(name = "registroServlet", urlPatterns = {"/clientes"})
 public class RegistroServlet extends HttpServlet {
     private final AutenticacionFacade autenticacion = new AutenticacionFacade();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        request.getRequestDispatcher("/registro.jsp").forward(request, response);
+        request.getRequestDispatcher("/registro.xhtml").forward(request, response);
     }
 
     @Override
@@ -34,18 +34,18 @@ public class RegistroServlet extends HttpServlet {
             ClienteSesionDTO cliente = autenticacion.registrar(registro);
             if (request.getSession(false) != null) request.getSession(false).invalidate();
             request.getSession(true).setAttribute("clienteSesion", cliente);
-            response.sendRedirect(request.getContextPath() + "/pedido");
+            response.sendRedirect(request.getContextPath() + "/cotizadores");
         } catch (IllegalArgumentException ex) {
             request.setAttribute("error", ex.getMessage());
             request.setAttribute("formDni", registro.getDni());
             request.setAttribute("formNombres", registro.getNombres());
             request.setAttribute("formApellidos", registro.getApellidos());
             request.setAttribute("formCelular", registro.getCelular());
-            request.getRequestDispatcher("/registro.jsp").forward(request, response);
+            request.getRequestDispatcher("/registro.xhtml").forward(request, response);
         } catch (Exception ex) {
             getServletContext().log("No se pudo registrar la cuenta", ex);
             request.setAttribute("error", "error.registro");
-            request.getRequestDispatcher("/registro.jsp").forward(request, response);
+            request.getRequestDispatcher("/registro.xhtml").forward(request, response);
         }
     }
 }

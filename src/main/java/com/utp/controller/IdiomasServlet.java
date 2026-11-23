@@ -10,13 +10,14 @@ import java.io.IOException;
 import java.util.Properties;
 import java.util.ResourceBundle;
 
-@WebServlet("/idiomas")
+@WebServlet("/idiomas/*")
 public class IdiomasServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        String idioma = request.getParameter("idioma");
-        if (idioma == null || !Mensajes.IDIOMAS.contains(idioma)) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+        String ruta = request.getPathInfo();
+        String idioma = ruta == null ? "" : ruta.substring(1);
+        if (!Mensajes.IDIOMAS.contains(idioma)) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
         ResourceBundle textos = new Mensajes(idioma).getTextos();

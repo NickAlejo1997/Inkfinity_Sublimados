@@ -15,6 +15,11 @@
     </properties>
     <dependencies>
         <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.13.2</version>
+        </dependency>
+        <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
             <version>3.8.1</version>
@@ -25,6 +30,11 @@
             <artifactId>jakarta.servlet-api</artifactId>
             <version>5.0.0</version>
             <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish</groupId>
+            <artifactId>jakarta.faces</artifactId>
+            <version>3.0.4</version>
         </dependency>
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
@@ -60,18 +70,14 @@
                 <artifactId>jetty-maven-plugin</artifactId>
                 <version>11.0.15</version>
                 <configuration>
+                    <systemProperties>
+                        <inkfinity.jsonpe.config>${project.basedir}/jsonpe.local.properties</inkfinity.jsonpe.config>
+                    </systemProperties>
                     <httpConnector><port>${jetty.port}</port></httpConnector>
                     <webApp>
                         <contextPath>/Inkfinity-Sublimados</contextPath>
                     </webApp>
                 </configuration>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.eclipse.jetty</groupId>
-                        <artifactId>apache-jsp</artifactId>
-                        <version>11.0.15</version>
-                    </dependency>
-                </dependencies>
             </plugin>
         </plugins>
     </build>

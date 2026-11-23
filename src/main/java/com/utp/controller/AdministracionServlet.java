@@ -8,24 +8,32 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
-@WebServlet(name = "administracionServlet", urlPatterns = {"/administracion"})
+@WebServlet(name = "administracionServlet", urlPatterns = {"/administracion", "/administradores", "/sesiones-administrativas"})
 public class AdministracionServlet extends HttpServlet {
     private final AdministracionFacade facade = new AdministracionFacade();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        if (!"/administracion".equals(req.getServletPath())) {
+            resp.setHeader("Allow", "POST");
+            resp.sendError(405);
+            return;
+        }
         cargar(req, resp);
     }
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
-        String accion = req.getParameter("accion");
+        String ruta = req.getServletPath();
+        if ("/administracion".equals(ruta)) {
+            resp.setHeader("Allow", "GET, HEAD");
+            resp.sendError(405);
+            return;
+        }
         try {
-            if ("crearSuperAdmin".equals(accion)) {
+            if ("/administradores".equals(ruta)) {
                 if (facade.existeAdministrador())
                     throw new IllegalArgumentException("error.existeAdmin");
                 facade.crearAdministrador(req.getParameter("dni"), req.getParameter("nombre"), req.getParameter("contrasena"));
@@ -33,32 +41,12 @@ public class AdministracionServlet extends HttpServlet {
                 resp.sendRedirect(req.getContextPath() + "/administracion");
                 return;
             }
-            if ("iniciarSesion".equals(accion)) {
-                if (!facade.existeAdministrador())
-                    throw new IllegalArgumentException("error.faltaAdmin");
-                String nombre = facade.autenticar(req.getParameter("dni"), req.getParameter("contrasena"));
-                if (req.getSession(false) != null) req.getSession(false).invalidate();
-                req.getSession(true).setAttribute("administradorSesion", nombre);
-                resp.sendRedirect(req.getContextPath() + "/administracion");
-                return;
-            }
-            if ("cerrarSesion".equals(accion)) {
-                if (req.getSession(false) != null) req.getSession(false).invalidate();
-                resp.sendRedirect(req.getContextPath() + "/administracion");
-                return;
-            }
-            if (req.getSession(false) == null || req.getSession(false).getAttribute("administradorSesion") == null) {
-                resp.sendError(HttpServletResponse.SC_UNAUTHORIZED);
-                return;
-            }
-            Map<String, String> valores = new LinkedHashMap<>();
-            req.getParameterMap().forEach((k, v) -> {
-                if (v != null && v.length > 0) valores.put(k, v[0]);
-            });
-            facade.ejecutarAccion(accion, valores);
-            req.getSession().setAttribute("adminAviso", "aviso.guardado");
+            if (!facade.existeAdministrador())
+                throw new IllegalArgumentException("error.faltaAdmin");
+            String nombre = facade.autenticar(req.getParameter("dni"), req.getParameter("contrasena"));
+            if (req.getSession(false) != null) req.getSession(false).invalidate();
+            req.getSession(true).setAttribute("administradorSesion", nombre);
             resp.sendRedirect(req.getContextPath() + "/administracion");
-            return;
         } catch (IllegalArgumentException ex) {
             req.setAttribute("error", ex.getMessage());
             cargar(req, resp);
@@ -95,6 +83,6 @@ public class AdministracionServlet extends HttpServlet {
                 req.getSession(false).removeAttribute("adminAviso");
             }
         }
-        req.getRequestDispatcher("/administracion.jsp").forward(req, resp);
+        req.getRequestDispatcher("/administracion.xhtml").forward(req, resp);
     }
 }

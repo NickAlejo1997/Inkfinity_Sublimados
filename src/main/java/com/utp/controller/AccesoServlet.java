@@ -10,13 +10,13 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebServlet(name = "accesoServlet", urlPatterns = {"/acceso"})
+@WebServlet(name = "accesoServlet", urlPatterns = {"/sesiones"})
 public class AccesoServlet extends HttpServlet {
     private final AutenticacionFacade autenticacion = new AutenticacionFacade();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        request.getRequestDispatcher("/acceso.jsp").forward(request, response);
+        request.getRequestDispatcher("/acceso.xhtml").forward(request, response);
     }
 
     @Override
@@ -26,15 +26,15 @@ public class AccesoServlet extends HttpServlet {
             ClienteSesionDTO cliente = autenticacion.iniciarSesion(request.getParameter("dni"), request.getParameter("contrasena"));
             if (request.getSession(false) != null) request.getSession(false).invalidate();
             request.getSession(true).setAttribute("clienteSesion", cliente);
-            response.sendRedirect(request.getContextPath() + "/pedido");
+            response.sendRedirect(request.getContextPath() + "/cotizadores");
         } catch (IllegalArgumentException ex) {
             request.setAttribute("error", ex.getMessage());
             request.setAttribute("formDni", request.getParameter("dni"));
-            request.getRequestDispatcher("/acceso.jsp").forward(request, response);
+            request.getRequestDispatcher("/acceso.xhtml").forward(request, response);
         } catch (Exception ex) {
             getServletContext().log("No se pudo iniciar sesión", ex);
             request.setAttribute("error", "error.baseAcceso");
-            request.getRequestDispatcher("/acceso.jsp").forward(request, response);
+            request.getRequestDispatcher("/acceso.xhtml").forward(request, response);
         }
     }
 }

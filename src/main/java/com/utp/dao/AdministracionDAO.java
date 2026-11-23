@@ -141,7 +141,11 @@ public class AdministracionDAO {
     }
 
     public void actualizarDescuento(int cantidad, BigDecimal porcentaje) throws SQLException {
-        ejecutar("INSERT INTO descuento_polo(cantidad_minima,porcentaje) VALUES(?,?) ON DUPLICATE KEY UPDATE porcentaje=VALUES(porcentaje)", cantidad, porcentaje);
+        ejecutar("UPDATE descuento_polo SET porcentaje=? WHERE cantidad_minima=?", porcentaje, cantidad);
+    }
+
+    public void agregarDescuento(int cantidad, BigDecimal porcentaje) throws SQLException {
+        ejecutar("INSERT INTO descuento_polo(cantidad_minima,porcentaje) VALUES(?,?)", cantidad, porcentaje);
     }
 
     public void eliminarDescuento(int cantidad) throws SQLException {

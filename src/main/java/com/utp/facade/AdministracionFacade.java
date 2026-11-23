@@ -60,12 +60,14 @@ public class AdministracionFacade {
                     dao.actualizarOpcion("polo_diseno", requerido(p, "codigo"), dinero(p, "adicional"), checkbox(p, "activo"));
             case "actualizarEmpaque" ->
                     dao.actualizarEmpaque(requerido(p, "codigo"), requerido(p, "nombre"), dinero(p, "adicional"), checkbox(p, "activo"));
-            case "actualizarDescuento" -> {
+            case "agregarDescuento", "actualizarDescuento" -> {
                 int minimo = entero(p, "cantidad");
                 if (minimo < 1 || minimo > 10000)
                     throw new IllegalArgumentException("error.minimo");
                 porcentaje(p, "porcentaje");
-                dao.actualizarDescuento(minimo, dinero(p, "porcentaje"));
+                BigDecimal valor = dinero(p, "porcentaje");
+                if ("agregarDescuento".equals(accion)) dao.agregarDescuento(minimo, valor);
+                else dao.actualizarDescuento(minimo, valor);
             }
             case "eliminarDescuento" -> dao.eliminarDescuento(entero(p, "cantidad"));
             case "actualizarIGV" -> {

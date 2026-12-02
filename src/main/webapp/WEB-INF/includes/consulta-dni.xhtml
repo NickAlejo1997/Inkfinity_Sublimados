@@ -1,0 +1,34 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+    <div data-consulta-dni="#{facesContext.externalContext.requestContextPath}/api/consultas-dni">
+        <div class="relative">
+            <ui:insert name="campoDni" />
+            <ui:fragment rendered="#{mostrarConsultaDni}">
+                <button type="button" data-buscar-dni="true" hidden="hidden"
+                        aria-label="#{msg['dni.consultar']}" data-i18n-aria-label="dni.consultar"
+                        class="absolute inset-y-0 end-1 my-auto grid size-12 cursor-pointer place-items-center rounded-lg text-slate-700 hover:bg-slate-200 hover:text-slate-950 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cyan-700 disabled:cursor-wait disabled:opacity-50">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+                        <circle cx="10.5" cy="10.5" r="6.5" />
+                        <path d="m16 16 4 4" />
+                    </svg>
+                </button>
+            </ui:fragment>
+        </div>
+        <ui:fragment rendered="#{mostrarConsultaDni}">
+            <div data-dni-detalles="true" hidden="hidden">
+                <p class="mt-1 text-xs text-slate-500" id="ayudaDni" data-i18n="dni.ayuda">#{msg['dni.ayuda']}</p>
+                <p class="mt-1 text-sm text-slate-700" role="status" data-dni-estado="true"></p>
+                <div hidden="hidden">
+                    <span data-i18n="dni.formato">#{msg['dni.formato']}</span>
+                    <span data-i18n="dni.cargando">#{msg['dni.cargando']}</span>
+                    <span data-i18n="dni.completado">#{msg['dni.completado']}</span>
+                    <span data-i18n="dni.sinResultado">#{msg['dni.sinResultado']}</span>
+                    <span data-i18n="dni.sinConfigurar">#{msg['dni.sinConfigurar']}</span>
+                    <span data-i18n="dni.limite">#{msg['dni.limite']}</span>
+                    <span data-i18n="dni.error">#{msg['dni.error']}</span>
+                </div>
+            </div>
+        </ui:fragment>
+    </div>
+</ui:composition>

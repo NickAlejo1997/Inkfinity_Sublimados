@@ -98,8 +98,13 @@ Abre [http://localhost:8080/Inkfinity-Sublimados/](http://localhost:8080/Inkfini
 
 ### Integraciones opcionales
 
-- **JSON.pe** permite autocompletar los nombres y apellidos al consultar un DNI. Define `JSONPE_TOKEN` como variable de entorno o en un archivo local `jsonpe.local.properties` en la raíz con `JSONPE_TOKEN=tu_token`. Puedes completar los datos manualmente. El archivo está excluido de Git.
-- **Frankfurter** se consulta desde el navegador al cambiar de moneda. Si no hay una tasa disponible, los precios se muestran en PEN.
+**JSON.pe** solo se usa para autocompletar los nombres y apellidos al consultar un DNI. Al intentar una consulta sin token, el formulario muestra un aviso. Puedes escribir los datos manualmente, crear tu cuenta y guardar cotizaciones con el token vacío.
+
+Para activar el autocompletado, copia [`jsonpe.local.properties.example`](jsonpe.local.properties.example) como `jsonpe.local.properties` en la raíz y asigna tu propio token a `JSONPE_TOKEN`. También puedes definir `JSONPE_TOKEN` como variable de entorno antes de iniciar Jetty. Si el archivo local tiene un token, se usa ese valor primero. Git excluye el archivo local. [Documentación de JSON.pe](https://docs.json.pe/)
+
+**Frankfurter** ofrece tasas públicas sin token. La aplicación lo consulta desde el navegador al cambiar de moneda. Si no hay una tasa disponible, los precios se muestran en PEN. [Documentación de Frankfurter](https://frankfurter.dev/)
+
+La API de administración pertenece a la aplicación y usa la sesión del administrador.
 
 Tailwind CSS se carga desde un CDN, por lo que el navegador requiere Internet para mostrar los estilos.
 
